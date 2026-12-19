@@ -57,6 +57,7 @@
 #define MBEDTLS_PLATFORM_MEMORY             // Allocation from a fixed pool (below)
 #define MBEDTLS_MEMORY_BUFFER_ALLOC_C
 #define MBEDTLS_MEMORY_DEBUG                // Peak pool usage, see mbedtls_xcore_heap_usage()
+#define MBEDTLS_MEMORY_ALIGN_MULTIPLE   8   // xcore 64-bit loads and stores need 8-byte alignment
 #define MBEDTLS_HAVE_TIME
 #define MBEDTLS_HAVE_TIME_DATE
 #define MBEDTLS_PLATFORM_TIME_ALT           // Time from mbedtls_xcore_set_time()
