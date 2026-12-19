@@ -55,7 +55,18 @@ set(LIB_C_SRCS              src/mbedtls_xcore.c
 
 set(LIB_DEPENDENT_MODULES   "lib_random(develop)")
 
+# Mbed TLS calls through function pointers. Each pointer and each function
+# that it can point to is in a function pointer group, so that the compiler
+# can calculate the stack. A call through a pointer that is not in a group is
+# an error. See doc/rst/lib_mbedtls.rst.
 set(LIB_COMPILER_FLAGS      -g
-                            -O2)
+                            -O2
+                            -Werror=xcore-fptrgroup)
+
+# For tests: a call through a pointer to a function that is not in the
+# group of the pointer causes an exception.
+if(MBEDTLS_XCORE_FPTRGROUP_CHECK)
+    list(APPEND LIB_COMPILER_FLAGS -DMBEDTLS_XCORE_FPTRGROUP_CHECK)
+endif()
 
 XMOS_REGISTER_MODULE()

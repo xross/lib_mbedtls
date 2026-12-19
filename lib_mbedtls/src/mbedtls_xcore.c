@@ -30,6 +30,21 @@
  */
 static unsigned char heap[MBEDTLS_XCORE_HEAP_SIZE] __attribute__((aligned(8)));
 
+// Allocation before mbedtls_xcore_init() fails
+MBEDTLS_FPTRGROUP("mbedtls_platform_calloc")
+void *mbedtls_xcore_calloc_uninit(size_t n, size_t size)
+{
+  (void)n;
+  (void)size;
+  return NULL;
+}
+
+MBEDTLS_FPTRGROUP("mbedtls_platform_free")
+void mbedtls_xcore_free_uninit(void *ptr)
+{
+  (void)ptr;
+}
+
 void mbedtls_xcore_heap_usage(size_t *current, size_t *peak)
 {
   size_t blocks;
@@ -135,11 +150,11 @@ int mbedtls_xcore_time_is_set(void)
   return time_set;
 }
 
-static mbedtls_time_t xcore_time(mbedtls_time_t *timer)
+time_t mbedtls_xcore_time(time_t *timer)
 {
-  mbedtls_time_t t = 0;
+  time_t t = 0;
   if (time_set) {
-    t = (mbedtls_time_t)(base_seconds + (uint32_t)(ticks_since_set() / TICKS_PER_SECOND));
+    t = (time_t)(base_seconds + (uint32_t)(ticks_since_set() / TICKS_PER_SECOND));
   }
   if (timer != NULL) {
     *timer = t;
@@ -211,8 +226,5 @@ void mbedtls_platform_zeroize(void *buf, size_t len)
 int mbedtls_xcore_init(void)
 {
   mbedtls_memory_buffer_alloc_init(heap, sizeof(heap));
-  if (mbedtls_platform_set_time(xcore_time) != 0) {
-    return PSA_ERROR_GENERIC_ERROR;
-  }
   return (int)psa_crypto_init();
 }

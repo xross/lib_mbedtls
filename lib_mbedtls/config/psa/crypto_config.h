@@ -56,11 +56,13 @@
 #define MBEDTLS_PLATFORM_C
 #define MBEDTLS_PLATFORM_MEMORY             // Allocation from a fixed pool (below)
 #define MBEDTLS_MEMORY_BUFFER_ALLOC_C
+#define MBEDTLS_PLATFORM_STD_CALLOC mbedtls_xcore_calloc_uninit // Until the pool is set: in a function
+#define MBEDTLS_PLATFORM_STD_FREE   mbedtls_xcore_free_uninit   // pointer group, unlike calloc() and free()
 #define MBEDTLS_MEMORY_DEBUG                // Peak pool usage, see mbedtls_xcore_heap_usage()
 #define MBEDTLS_MEMORY_ALIGN_MULTIPLE   8   // xcore 64-bit loads and stores need 8-byte alignment
 #define MBEDTLS_HAVE_TIME
 #define MBEDTLS_HAVE_TIME_DATE
-#define MBEDTLS_PLATFORM_TIME_ALT           // Time from mbedtls_xcore_set_time()
+#define MBEDTLS_PLATFORM_TIME_MACRO mbedtls_xcore_time // Time from mbedtls_xcore_set_time()
 #define MBEDTLS_PLATFORM_MS_TIME_ALT
 #define MBEDTLS_PLATFORM_GMTIME_R_ALT
 #define MBEDTLS_PLATFORM_ZEROIZE_ALT       // The default uses inline asm that xcc cannot compile
@@ -87,5 +89,17 @@
 
 /* Self tests, for the lib_mbedtls self-test example */
 #define MBEDTLS_SELF_TEST
+
+/* Platform functions in lib_mbedtls (src/mbedtls_xcore.c).
+ *
+ * mbedtls_time() is a direct call to mbedtls_xcore_time(), not a call through
+ * a function pointer. The two allocation functions are the start values of
+ * the allocation function pointers in platform.c, until
+ * mbedtls_xcore_init() sets the memory pool. */
+#include <stddef.h>
+#include <time.h>
+time_t mbedtls_xcore_time(time_t *timer);
+void *mbedtls_xcore_calloc_uninit(size_t n, size_t size);
+void mbedtls_xcore_free_uninit(void *ptr);
 
 #endif /* PSA_CRYPTO_CONFIG_H */

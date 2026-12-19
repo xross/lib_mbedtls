@@ -8,7 +8,8 @@ include(${CMAKE_CURRENT_LIST_DIR}/../deps.cmake)
 
 set(APP_COMPILER_FLAGS      -O2
                             -g
-                            -report)
+                            -report
+                            -Werror=xcore-fptrgroup)
 
 set(APP_XSCOPE_SRCS         src/config.xscope)
 

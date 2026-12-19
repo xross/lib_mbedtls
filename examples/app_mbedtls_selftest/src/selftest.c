@@ -64,40 +64,38 @@ static void print_rate(const char *what, uint32_t ticks, unsigned bytes)
 /*
  * Self tests
  */
-typedef struct {
-  const char *name;
-  int (*fn)(int verbose);
-} self_test_t;
+static int report_self_test(const char *name, int ret, uint32_t ticks)
+{
+  printf("  %-20s %s", name, ret == 0 ? "passed" : "FAILED");
+  print_time("", ticks);
+  return ret != 0;
+}
 
-static const self_test_t self_tests[] = {
-  { "sha256",            mbedtls_sha256_self_test },
-  { "sha384",            mbedtls_sha384_self_test },
-  { "sha512",            mbedtls_sha512_self_test },
-  { "aes",               mbedtls_aes_self_test },
-  { "gcm",               mbedtls_gcm_self_test },
-  { "chacha20",          mbedtls_chacha20_self_test },
-  { "poly1305",          mbedtls_poly1305_self_test },
-  { "chacha20-poly1305", mbedtls_chachapoly_self_test },
-  { "base64",            mbedtls_base64_self_test },
-  { "mpi",               mbedtls_mpi_self_test },
-  { "ctr_drbg",          mbedtls_ctr_drbg_self_test },
-  { "ecp",               mbedtls_ecp_self_test },
-};
+// Direct calls, not a table of function pointers: the compiler can then
+// calculate the stack
+#define RUN_SELF_TEST(name, fn)                                   \
+  do {                                                            \
+    const uint32_t start = now();                                 \
+    const int ret = fn(0);                                        \
+    failures += report_self_test(name, ret, now() - start);       \
+  } while (0)
 
 static int run_self_tests(void)
 {
   int failures = 0;
   printf("Self tests\n");
-  for (unsigned i = 0; i < sizeof(self_tests) / sizeof(self_tests[0]); i++) {
-    const uint32_t start = now();
-    const int ret = self_tests[i].fn(0);
-    const uint32_t ticks = now() - start;
-    printf("  %-20s %s", self_tests[i].name, ret == 0 ? "passed" : "FAILED");
-    print_time("", ticks);
-    if (ret != 0) {
-      failures++;
-    }
-  }
+  RUN_SELF_TEST("sha256",            mbedtls_sha256_self_test);
+  RUN_SELF_TEST("sha384",            mbedtls_sha384_self_test);
+  RUN_SELF_TEST("sha512",            mbedtls_sha512_self_test);
+  RUN_SELF_TEST("aes",               mbedtls_aes_self_test);
+  RUN_SELF_TEST("gcm",               mbedtls_gcm_self_test);
+  RUN_SELF_TEST("chacha20",          mbedtls_chacha20_self_test);
+  RUN_SELF_TEST("poly1305",          mbedtls_poly1305_self_test);
+  RUN_SELF_TEST("chacha20-poly1305", mbedtls_chachapoly_self_test);
+  RUN_SELF_TEST("base64",            mbedtls_base64_self_test);
+  RUN_SELF_TEST("mpi",               mbedtls_mpi_self_test);
+  RUN_SELF_TEST("ctr_drbg",          mbedtls_ctr_drbg_self_test);
+  RUN_SELF_TEST("ecp",               mbedtls_ecp_self_test);
   return failures;
 }
 

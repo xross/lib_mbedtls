@@ -35,14 +35,14 @@ Features
 * AES-GCM, ChaCha20-Poly1305, SHA-256, SHA-384 and SHA-512
 * Entropy from the XCORE ring oscillators, conditioned with SHA-256
 * Memory allocation from a fixed pool, with peak usage reporting
+* Stack size calculated by the compiler: the function pointers of Mbed TLS are in function
+  pointer groups
 * Self-test and benchmark example for the XK-EVK-XU316
 
 ************
 Known issues
 ************
 
-* Mbed TLS calls through function pointers, so the compiler cannot calculate the stack size of
-  a thread which uses it. Such a thread needs its stack size set explicitly.
 * All calls to Mbed TLS must be made from one thread, on one tile.
 * The quality of the ring oscillator entropy has not been characterised, and no continuous
   health tests are run on it.
@@ -71,10 +71,18 @@ Required libraries (dependencies)
 Third-party code
 ****************
 
-* Mbed TLS: `Mbed-TLS/mbedtls <https://github.com/Mbed-TLS/mbedtls>`_, version ``v4.1.2``, in
-  ``third_party/mbedtls``, with its submodules TF-PSA-Crypto 1.1.2 and the Mbed TLS framework.
-  Apache License 2.0 or GPL-2.0-or-later, at the user's choice; see
-  ``third_party/mbedtls/LICENSE``.
+* Mbed TLS: `Mbed-TLS/mbedtls <https://github.com/Mbed-TLS/mbedtls>`_, version
+  ``mbedtls-4.1.2``, in ``third_party/mbedtls``, from branch ``xmos-4.1.2`` of the fork
+  `xross/mbedtls <https://github.com/xross/mbedtls>`_.
+* TF-PSA-Crypto: `Mbed-TLS/TF-PSA-Crypto <https://github.com/Mbed-TLS/TF-PSA-Crypto>`_, version
+  ``tf-psa-crypto-1.1.2``, in ``third_party/tf-psa-crypto``, from branch ``xmos-1.1.2`` of the
+  fork `xross/TF-PSA-Crypto <https://github.com/xross/TF-PSA-Crypto>`_. The copy of
+  TF-PSA-Crypto in ``third_party/mbedtls/tf-psa-crypto`` is not used.
+* The XMOS change on the two fork branches adds function pointer groups only (see the
+  user guide). Each changed file has a "Modified by XMOS" line. The forks will move before a
+  release.
+* Both are under the Apache License 2.0 or GPL-2.0-or-later, at the user's choice; see
+  ``third_party/mbedtls/LICENSE`` and ``third_party/tf-psa-crypto/LICENSE``.
 * ``lib_mbedtls/generated`` contains source files generated from Mbed TLS by
   ``tools/generate_files.py``, under the Mbed TLS licence.
 

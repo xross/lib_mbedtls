@@ -4,6 +4,16 @@ lib_mbedtls change log
 UNRELEASED
 ----------
 
+  * ADDED: Function pointer groups in Mbed TLS and TF-PSA-Crypto, so that the
+    compiler calculates the stack of a thread that calls Mbed TLS. CMake
+    option MBEDTLS_XCORE_FPTRGROUP_CHECK for a run-time check of the groups
+  * CHANGED: Mbed TLS and TF-PSA-Crypto come from the XMOS branches of forks,
+    as two submodules. Mbed TLS is built with -Werror=xcore-fptrgroup
+  * CHANGED: mbedtls_time() is a direct call to mbedtls_xcore_time(), not a
+    call through a function pointer
+  * CHANGED: app_mbedtls_selftest calls the self tests directly, not through
+    a table of function pointers
+
   * Changes to dependencies:
 
     - lib_random: 1.3.1 -> develop
