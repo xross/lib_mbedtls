@@ -6,11 +6,13 @@ Generate the Mbed TLS and TF-PSA-Crypto source files which a git checkout
 does not contain, and copy them into lib_mbedtls/generated.
 
 Mbed TLS generates these files at build time with Python scripts, which
-XCommon CMake does not run. Run this script again after changing the Mbed TLS
-version in third_party/mbedtls, and commit the result.
+XCommon CMake does not run. Run this script again after changing the version
+of third_party/mbedtls or third_party/tf-psa-crypto, and commit the result.
 
-The generation runs on a temporary copy of the Mbed TLS tree, so the
-submodule is not modified. It needs the Python packages in
+The generation runs on a temporary copy of the Mbed TLS tree, in which
+third_party/tf-psa-crypto replaces the copy of TF-PSA-Crypto nested in Mbed
+TLS: the files are generated from the sources that lib_mbedtls builds. The
+submodules are not modified. It needs the Python packages in
 third_party/mbedtls/scripts/basic.requirements.txt (Jinja2, jsonschema):
 
     python3 -m venv .venv
@@ -26,6 +28,7 @@ import tempfile
 
 REPO_DIR = pathlib.Path(__file__).resolve().parent.parent
 MBEDTLS_DIR = REPO_DIR / "third_party" / "mbedtls"
+TF_PSA_CRYPTO_DIR = REPO_DIR / "third_party" / "tf-psa-crypto"
 OUTPUT_DIR = REPO_DIR / "lib_mbedtls" / "generated"
 
 # Generated files that are part of the libraries (the rest are test data).
@@ -56,12 +59,16 @@ def generate(project_root: pathlib.Path) -> None:
 
 
 def main() -> None:
-    if not (MBEDTLS_DIR / "tf-psa-crypto" / "core").is_dir():
-        sys.exit("error: Mbed TLS is missing. Run \"git submodule update --init --recursive\".")
+    for submodule in (MBEDTLS_DIR / "framework", TF_PSA_CRYPTO_DIR / "framework"):
+        if not (submodule / "scripts").is_dir():
+            sys.exit("error: a submodule is missing. Run \"git submodule update --init --recursive\".")
 
     with tempfile.TemporaryDirectory() as tmp:
         tree = pathlib.Path(tmp) / "mbedtls"
-        shutil.copytree(MBEDTLS_DIR, tree, ignore=shutil.ignore_patterns(".git"))
+        ignore = shutil.ignore_patterns(".git")
+        shutil.copytree(MBEDTLS_DIR, tree, ignore=ignore)
+        shutil.rmtree(tree / "tf-psa-crypto")
+        shutil.copytree(TF_PSA_CRYPTO_DIR, tree / "tf-psa-crypto", ignore=ignore)
         roots = {"mbedtls": tree, "tf-psa-crypto": tree / "tf-psa-crypto"}
 
         generate(roots["tf-psa-crypto"])

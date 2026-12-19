@@ -2,13 +2,16 @@ set(LIB_NAME                lib_mbedtls)
 
 set(LIB_VERSION             0.1.0)
 
-# Mbed TLS is a git submodule of this repository, with TF-PSA-Crypto as its
-# own submodule. Paths are relative to this directory.
+# Mbed TLS and TF-PSA-Crypto are git submodules of this repository. Their
+# XMOS branches add function pointer groups for stack calculation. The copy of
+# TF-PSA-Crypto nested in Mbed TLS is not used. Paths are relative to this
+# directory.
 set(MBEDTLS_DIR             ../third_party/mbedtls)
-set(TF_PSA_CRYPTO_DIR       ${MBEDTLS_DIR}/tf-psa-crypto)
+set(TF_PSA_CRYPTO_DIR       ../third_party/tf-psa-crypto)
 
-if(NOT EXISTS ${CMAKE_CURRENT_LIST_DIR}/${TF_PSA_CRYPTO_DIR}/core/psa_crypto.c)
-    message(FATAL_ERROR "lib_mbedtls: Mbed TLS is missing from third_party/mbedtls. Run "
+if(NOT EXISTS ${CMAKE_CURRENT_LIST_DIR}/${MBEDTLS_DIR}/library/ssl_tls.c OR
+   NOT EXISTS ${CMAKE_CURRENT_LIST_DIR}/${TF_PSA_CRYPTO_DIR}/core/psa_crypto.c)
+    message(FATAL_ERROR "lib_mbedtls: Mbed TLS or TF-PSA-Crypto is missing from third_party. Run "
                         "\"git submodule update --init --recursive\" in the lib_mbedtls repository.")
 endif()
 

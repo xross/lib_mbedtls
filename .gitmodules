@@ -1,3 +1,8 @@
 [submodule "third_party/mbedtls"]
 	path = third_party/mbedtls
-	url = https://github.com/Mbed-TLS/mbedtls.git
+	url = https://github.com/xross/mbedtls.git
+	branch = xmos-4.1.2
+[submodule "third_party/tf-psa-crypto"]
+	path = third_party/tf-psa-crypto
+	url = https://github.com/xross/TF-PSA-Crypto.git
+	branch = xmos-1.1.2
