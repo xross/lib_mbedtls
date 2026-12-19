@@ -78,6 +78,23 @@ handshake on the XK-EVK-XU316. Results with XTC Tools 15.3.1 at the default cloc
    * - SHA-256
      - 1080 KB/s
 
+Tuning
+======
+
+Measured with the example on XK-EVK-XU316:
+
+* ``MBEDTLS_ECP_FIXED_POINT_OPTIM`` (enabled): ECDSA verification about 40% faster (P-256 418 to
+  251 ms, P-384 931 to 535 ms) for about 6 KB more memory.
+* ``-O3`` instead of ``-O2``: under 1% faster, 7 KB more code. Not used. Dual issue is already
+  the compiler's default.
+* ``MBEDTLS_ECP_WINDOW_SIZE`` 6 instead of 4: no measurable change.
+* The p256-m driver for P-256 cannot be used: Mbed TLS 4 does not support a TLS build in which
+  some curves (P-256) use a driver and others (P-384, X25519) the built-in code.
+
+The time is spent in the multi-precision arithmetic in C. Assembly for its inner loop
+(``MULADDC`` in TF-PSA-Crypto ``bn_mul.h``) using the XS3 long multiply instructions is the
+likely next improvement; it needs a change to TF-PSA-Crypto.
+
 *************
 API reference
 *************
