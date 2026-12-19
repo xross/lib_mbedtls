@@ -1,6 +1,13 @@
 lib_mbedtls change log
 ======================
 
+UNRELEASED
+----------
+
+  * Changes to dependencies:
+
+    - lib_random: 1.3.1 -> develop
+
 0.1.0
 -----
 

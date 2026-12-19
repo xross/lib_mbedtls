@@ -50,7 +50,7 @@ list(FILTER MBEDTLS_C_SRCS EXCLUDE REGEX "/(net_sockets|timing|psa_its_file)\\.c
 set(LIB_C_SRCS              src/mbedtls_xcore.c
                             ${MBEDTLS_C_SRCS})
 
-set(LIB_DEPENDENT_MODULES   "lib_random(1.3.1)")
+set(LIB_DEPENDENT_MODULES   "lib_random(develop)")
 
 set(LIB_COMPILER_FLAGS      -g
                             -O2)
