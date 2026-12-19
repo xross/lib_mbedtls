@@ -1,0 +1,58 @@
+set(LIB_NAME                lib_mbedtls)
+
+set(LIB_VERSION             0.1.0)
+
+# Mbed TLS is a git submodule of this repository, with TF-PSA-Crypto as its
+# own submodule. Paths are relative to this directory.
+set(MBEDTLS_DIR             ../third_party/mbedtls)
+set(TF_PSA_CRYPTO_DIR       ${MBEDTLS_DIR}/tf-psa-crypto)
+
+if(NOT EXISTS ${CMAKE_CURRENT_LIST_DIR}/${TF_PSA_CRYPTO_DIR}/core/psa_crypto.c)
+    message(FATAL_ERROR "lib_mbedtls: Mbed TLS is missing from third_party/mbedtls. Run "
+                        "\"git submodule update --init --recursive\" in the lib_mbedtls repository.")
+endif()
+
+# The config directory comes first so that its mbedtls/mbedtls_config.h and
+# psa/crypto_config.h are used in place of the Mbed TLS defaults, by the
+# library and by its users.
+set(LIB_INCLUDES            config
+                            api
+                            generated/mbedtls/library
+                            generated/tf-psa-crypto/core
+                            ${MBEDTLS_DIR}/include
+                            ${TF_PSA_CRYPTO_DIR}/include
+                            ${TF_PSA_CRYPTO_DIR}/drivers/builtin/include
+                            ${TF_PSA_CRYPTO_DIR}/drivers/everest/include
+                            ${TF_PSA_CRYPTO_DIR}/drivers/p256-m
+                            ${MBEDTLS_DIR}/library
+                            ${TF_PSA_CRYPTO_DIR}/core
+                            ${TF_PSA_CRYPTO_DIR}/dispatch
+                            ${TF_PSA_CRYPTO_DIR}/extras
+                            ${TF_PSA_CRYPTO_DIR}/platform
+                            ${TF_PSA_CRYPTO_DIR}/utilities
+                            ${TF_PSA_CRYPTO_DIR}/drivers/builtin/src)
+
+# The same source directories as the upstream CMake build. Modules which are
+# disabled in the configuration compile to nothing.
+file(GLOB MBEDTLS_C_SRCS RELATIVE ${CMAKE_CURRENT_LIST_DIR}
+     ${CMAKE_CURRENT_LIST_DIR}/${MBEDTLS_DIR}/library/*.c
+     ${CMAKE_CURRENT_LIST_DIR}/${TF_PSA_CRYPTO_DIR}/core/*.c
+     ${CMAKE_CURRENT_LIST_DIR}/${TF_PSA_CRYPTO_DIR}/drivers/builtin/src/*.c
+     ${CMAKE_CURRENT_LIST_DIR}/${TF_PSA_CRYPTO_DIR}/platform/*.c
+     ${CMAKE_CURRENT_LIST_DIR}/${TF_PSA_CRYPTO_DIR}/utilities/*.c
+     ${CMAKE_CURRENT_LIST_DIR}/${TF_PSA_CRYPTO_DIR}/extras/*.c
+     ${CMAKE_CURRENT_LIST_DIR}/generated/mbedtls/library/*.c
+     ${CMAKE_CURRENT_LIST_DIR}/generated/tf-psa-crypto/core/*.c)
+
+# Not used on xcore: BSD sockets and file storage
+list(FILTER MBEDTLS_C_SRCS EXCLUDE REGEX "/(net_sockets|timing|psa_its_file)\\.c$")
+
+set(LIB_C_SRCS              src/mbedtls_xcore.c
+                            ${MBEDTLS_C_SRCS})
+
+set(LIB_DEPENDENT_MODULES   "lib_random(1.3.1)")
+
+set(LIB_COMPILER_FLAGS      -g
+                            -O2)
+
+XMOS_REGISTER_MODULE()
